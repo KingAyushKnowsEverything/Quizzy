@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizzy - Sports & GK Quiz</title>
+  <style>
+    :root {
+      --navy:#171b36; --purple:#6c63ff; --purple-dark:#5549d8;
+      --pink:#ef4d91; --yellow:#ffc94a; --green:#2fbf71;
+      --red:#ef6262; --text:#25284a;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      font-family:"Trebuchet MS","Segoe UI",sans-serif;
+      background:radial-gradient(circle at 10% 10%,rgba(255,201,74,.18),transparent 22rem),#fbf8f1;
+    }
+    .topbar {
+      height:74px; background:var(--navy); color:white;
+      display:flex; align-items:center; justify-content:space-between; padding:0 6%;
+    }
+    .brand { display:flex; align-items:center; gap:11px; font-size:25px; font-weight:900; }
+    .brand-mark {
+      width:38px; height:38px; border-radius:12px; background:var(--yellow);
+      color:var(--navy); display:grid; place-items:center; transform:rotate(-4deg);
+    }
+    .nav-score {
+      background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.12);
+      border-radius:999px; padding:9px 14px; font-size:14px; font-weight:800;
+    }
+    .nav-score span { color:var(--yellow); }
+    main { width:min(1120px,92%); margin:34px auto 60px; }
+    .hero { display:grid; grid-template-columns:1fr 280px; gap:24px; }
+    .intro-card,.stats-card,.quiz-card,.result-card {
+      background:white; border:1px solid #eee8dc; border-radius:22px;
+      box-shadow:0 14px 40px rgba(43,45,76,.08);
+    }
+    .intro-card {
+      padding:28px 32px; background:linear-gradient(135deg,#fff 65%,#fff5cf);
+      display:flex; align-items:center; justify-content:space-between; overflow:hidden;
+    }
+    .intro-card h1 {
+      margin:5px 0 8px; font-size:clamp(30px,4vw,48px);
+      line-height:1; letter-spacing:-2px;
+    }
+    .eyebrow { color:var(--pink); font-size:12px; font-weight:900; letter-spacing:2px; text-transform:uppercase; }
+    .intro-card p { margin:0; color:#74778e; }
+    .sports-art { width:220px; height:145px; position:relative; flex-shrink:0; }
+    .ball {
+      position:absolute; border-radius:50%; display:grid; place-items:center;
+      color:white; font-size:42px; box-shadow:0 12px 20px rgba(34,38,78,.16);
+    }
+    .ball-football { width:108px;height:108px;right:5px;top:22px;background:var(--purple);transform:rotate(8deg); }
+    .ball-cricket { width:78px;height:78px;left:18px;bottom:0;background:var(--pink); }
+    .stats-card { padding:22px; display:grid; align-content:center; gap:16px; }
+    .stat-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding-bottom:14px; border-bottom:1px dashed #ddd7ca;
+    }
+    .stat-row:last-child { border:0; padding-bottom:0; }
+    .stat-name { color:#777a8d; font-size:14px; }
+    .stat-value { font-size:24px; font-weight:900; }
+    .categories {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:20px 0;
+    }
+    .category {
+      border:1px solid #e9e4da; background:white; border-radius:14px;
+      padding:13px 16px; cursor:pointer; color:var(--text); font-weight:900;
+      transition:.2s; display:flex; align-items:center; gap:9px;
+    }
+    .category:hover { transform:translateY(-2px); }
+    .category.active {
+      color:white; background:var(--purple); border-color:var(--purple);
+      box-shadow:0 8px 18px rgba(108,99,255,.25);
+    }
+    .quiz-card { padding:28px 32px 32px; }
+    .quiz-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+    .progress-wrap { flex:1; margin-right:25px; }
+    .progress-label { display:flex;justify-content:space-between;font-size:13px;font-weight:900;margin-bottom:8px; }
+    .progress-track { height:8px;background:#eeeaf4;border-radius:999px;overflow:hidden; }
+    .progress-bar { height:100%;width:10%;background:var(--purple);border-radius:999px;transition:width .25s; }
+    .timer {
+      width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+      border:5px solid #ece8f7;font-weight:900;color:var(--purple);
+    }
+    .question-tag {
+      display:inline-block;border-radius:999px;background:#f1efff;
+      color:var(--purple-dark);padding:7px 11px;font-size:12px;
+      font-weight:900;margin-bottom:12px;
+    }
+    #question { margin:0 0 20px;font-size:clamp(21px,3vw,29px);line-height:1.25; }
+    .answers { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .answer {
+      min-height:62px;border:2px solid #ebe7df;background:#fff;border-radius:13px;
+      color:var(--text);padding:10px 14px;text-align:left;cursor:pointer;
+      font-size:16px;font-weight:800;display:flex;align-items:center;gap:12px;transition:.16s;
+    }
+    .answer:hover:not(:disabled) { border-color:var(--purple);transform:translateY(-1px); }
+    .letter {
+      width:34px;height:34px;border-radius:9px;background:#f3f1eb;
+      display:grid;place-items:center;flex-shrink:0;
+    }
+    .answer.correct { border-color:var(--green);background:#effaf4; }
+    .answer.correct .letter { background:var(--green);color:white; }
+    .answer.wrong { border-color:var(--red);background:#fff4f4; }
+    .answer.wrong .letter { background:var(--red);color:white; }
+    .answer:disabled { cursor:default; }
+    .quiz-foot { display:flex;justify-content:space-between;align-items:center;margin-top:22px; }
+    #feedback { font-weight:900;min-height:24px; }
+    #nextBtn {
+      border:0;background:var(--navy);color:white;border-radius:12px;
+      padding:13px 20px;font-weight:900;cursor:pointer;opacity:0;
+      pointer-events:none;transition:.2s;
+    }
+    #nextBtn.show { opacity:1;pointer-events:auto; }
+    .result-card { display:none;text-align:center;padding:48px 30px; }
+    .result-card.show { display:block; }
+    .result-icon {
+      width:84px;height:84px;margin:0 auto 18px;border-radius:50%;
+      background:var(--yellow);display:grid;place-items:center;font-size:40px;
+    }
+    .result-card h2 { margin:0 0 8px;font-size:38px; }
+    .result-card p { color:#777a8d; }
+    #restartBtn {
+      margin-top:12px;border:0;border-radius:12px;background:var(--purple);
+      color:white;padding:14px 22px;font-weight:900;cursor:pointer;
+    }
+    @media (max-width:800px) {
+      .hero { grid-template-columns:1fr; }
+      .sports-art { width:170px; }
+      .stats-card { grid-template-columns:repeat(3,1fr); }
+      .stat-row { border:0;padding:0;justify-content:center;flex-direction:column; }
+      .categories { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:560px) {
+      .topbar { height:66px;padding:0 4%; }
+      main { width:92%;margin-top:18px; }
+      .intro-card { padding:22px; }
+      .sports-art { display:none; }
+      .quiz-card { padding:20px; }
+      .answers { grid-template-columns:1fr; }
+      .nav-score { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">Q</div>Quizzy</div>
+    <div class="nav-score">SCORE <span id="navScore">0</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro-card">
+        <div>
+          <div class="eyebrow">Sports & General Knowledge</div>
+          <h1>Test Your<br>Knowledge</h1>
+          <p>10 questions. One sharp mind.</p>
+        </div>
+        <div class="sports-art" aria-hidden="true">
+          <div class="ball ball-cricket">🏏</div>
+          <div class="ball ball-football">⚽</div>
+        </div>
+      </div>
+      <aside class="stats-card">
+        <div class="stat-row"><div class="stat-name">Questions</div><div class="stat-value">10</div></div>
+        <div class="stat-row"><div class="stat-name">Time Limit</div><div class="stat-value">15s</div></div>
+        <div class="stat-row"><div class="stat-name">Best Score</div><div class="stat-value" id="bestScore">0</div></div>
+      </aside>
+    </section>
+    <section class="categories" aria-label="Quiz categories">
+      <button class="category active" data-category="mixed">🎯 Mixed</button>
+      <button class="category" data-category="football">⚽ Football</button>
+      <button class="category" data-category="cricket">🏏 Cricket</button>
+      <button class="category" data-category="gk">🌍 GK</button>
+    </section>
+    <section class="quiz-card" id="quizCard">
+      <div class="quiz-head">
+        <div class="progress-wrap">
+          <div class="progress-label"><span id="questionNumber">Question 1 of 10</span><span id="categoryLabel">Mixed</span></div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+        <div class="timer" id="timer">15</div>
+      </div>
+      <div class="question-tag" id="questionTag">Football</div>
+      <h2 id="question">Loading question...</h2>
+      <div class="answers" id="answers"></div>
+      <div class="quiz-foot">
+        <div id="feedback"></div>
+        <button id="nextBtn">Next Question →</button>
+      </div>
+    </section>
+    <section class="result-card" id="resultCard">
+      <div class="result-icon">🏆</div>
+      <h2 id="resultTitle">Great effort!</h2>
+      <p id="resultText"></p>
+      <button id="restartBtn">Play Again</button>
+    </section>
+  </main>
+  <script>
+    const questionBank = [
+      {category:"football",question:"How many Ballon d'Or awards has Cristiano Ronaldo won?",answers:["3","4","5","6"],correct:2},
+      {category:"football",question:"Which country won the FIFA World Cup in 2018?",answers:["Germany","France","Brazil","Argentina"],correct:1},
+      {category:"football",question:"Which club does Lionel Messi play for as of 2026?",answers:["Paris Saint-Germain","Inter Miami","Barcelona","Newell's Old Boys"],correct:1},
+      {category:"football",question:"How many players does one football team have on the field?",answers:["9","10","11","12"],correct:2},
+      {category:"football",question:"Which country has won the most FIFA World Cups?",answers:["Germany","Italy","Brazil","Argentina"],correct:2},
+      {category:"football",question:"Which footballer is nicknamed 'The Egyptian King'?",answers:["Mohamed Salah","Sadio Mane","Riyad Mahrez","Hakim Ziyech"],correct:0},
+      {category:"football",question:"What is the duration of a standard football match?",answers:["80 minutes","90 minutes","100 minutes","120 minutes"],correct:1},
+      {category:"football",question:"Which club is known as the 'Red Devils'?",answers:["Liverpool","Arsenal","Manchester United","Chelsea"],correct:2},
+      {category:"football",question:"How many goals is a hat-trick?",answers:["2","3","4","5"],correct:1},
+      {category:"football",question:"Which country won UEFA Euro 2024?",answers:["France","England","Spain","Germany"],correct:2},
+      {category:"cricket",question:"How many players are in a cricket team on the field?",answers:["9","10","11","12"],correct:2},
+      {category:"cricket",question:"Who holds the record for the most international runs in cricket?",answers:["Virat Kohli","Brian Lara","Sachin Tendulkar","Ricky Ponting"],correct:2},
+      {category:"cricket",question:"What is the maximum number of overs in a standard T20 innings?",answers:["20","25","30","50"],correct:0},
+      {category:"cricket",question:"Which country won the ICC Cricket World Cup in 2023?",answers:["India","England","Australia","New Zealand"],correct:2},
+      {category:"cricket",question:"How many stumps does a cricket wicket have?",answers:["2","3","4","5"],correct:1},
+      {category:"cricket",question:"What is the fielding position behind the wicketkeeper called?",answers:["Slip","Long stop","Third man","Square leg"],correct:1},
+      {category:"cricket",question:"What is a score of 100 runs by a batter called?",answers:["Century","Double","Hat-trick","Maiden"],correct:0},
+      {category:"cricket",question:"How many bails are used on top of a cricket wicket?",answers:["One","Two","Three","Four"],correct:1},
+      {category:"cricket",question:"Which of these is a cricket format?",answers:["Test","Freestyle","Sprint","Relay"],correct:0},
+      {category:"cricket",question:"What does LBW stand for in cricket?",answers:["Long Ball Wide","Leg Before Wicket","Leg Byes Won","Last Batter Waiting"],correct:1},
+      {category:"gk",question:"What is the largest planet in our solar system?",answers:["Earth","Saturn","Jupiter","Neptune"],correct:2},
+      {category:"gk",question:"Which is the longest river in the world?",answers:["Amazon","Nile","Yangtze","Mississippi"],correct:1},
+      {category:"gk",question:"In which country is the city of Kyoto?",answers:["China","South Korea","Japan","Thailand"],correct:2},
+      {category:"gk",question:"Which element has the chemical symbol 'Au'?",answers:["Silver","Gold","Aluminum","Copper"],correct:1},
+      {category:"gk",question:"How many continents are commonly recognized?",answers:["5","6","7","8"],correct:2},
+      {category:"gk",question:"Who painted the Mona Lisa?",answers:["Michelangelo","Leonardo da Vinci","Raphael","Vincent van Gogh"],correct:1},
+      {category:"gk",question:"Which ocean is the largest?",answers:["Atlantic","Indian","Arctic","Pacific"],correct:3},
+      {category:"gk",question:"What is the capital of Australia?",answers:["Sydney","Melbourne","Canberra","Perth"],correct:2},
+      {category:"gk",question:"How many sides does a hexagon have?",answers:["5","6","7","8"],correct:1},
+      {category:"gk",question:"Which country gifted the Statue of Liberty to the United States?",answers:["France","Spain","Italy","Germany"],correct:0}
+    ];
+    let category="mixed",questions=[],index=0,score=0,seconds=15,timerId,answered=false;
+    let best=Number(localStorage.getItem("quizzyBest")||0);
+    document.getElementById("bestScore").textContent=best;
+
+    function shuffle(items) { return [...items].sort(()=>Math.random()-0.5); }
+    function startQuiz(selectedCategory="mixed") {
+      category=selectedCategory;
+      const pool=category==="mixed"
+        ?shuffle(questionBank).slice(0,10)
+        :shuffle(questionBank.filter(q=>q.category===category)).slice(0,10);
+      questions=pool; index=0; score=0; answered=false;
+      document.getElementById("navScore").textContent="0";
+      document.getElementById("quizCard").style.display="block";
+      document.getElementById("resultCard").classList.remove("show");
+      showQuestion();
+    }
+    function showQuestion() {
+      clearInterval(timerId); answered=false; seconds=15;
+      document.getElementById("timer").textContent=seconds;
+      document.getElementById("nextBtn").classList.remove("show");
+      document.getElementById("feedback").textContent="";
+      const q=questions[index];
+      document.getElementById("questionNumber").textContent=`Question ${index+1} of ${questions.length}`;
+      document.getElementById("categoryLabel").textContent=category==="mixed"?"Mixed":category[0].toUpperCase()+category.slice(1);
+      document.getElementById("questionTag").textContent=q.category[0].toUpperCase()+q.category.slice(1);
+      document.getElementById("question").textContent=q.question;
+      document.getElementById("progressBar").style.width=`${((index+1)/questions.length)*100}%`;
+      const letters=["A","B","C","D"];
+      document.getElementById("answers").innerHTML=q.answers.map((answer,i)=>
+        `<button class="answer" data-index="${i}"><span class="letter">${letters[i]}</span><span>${answer}</span></button>`
+      ).join("");
+      document.querySelectorAll(".answer").forEach(button=>{
+        button.addEventListener("click",()=>chooseAnswer(Number(button.dataset.index)));
+      });
+      timerId=setInterval(()=>{
+        seconds--; document.getElementById("timer").textContent=seconds;
+        if(seconds<=0){clearInterval(timerId);chooseAnswer(-1);}
+      },1000);
+    }
+    function chooseAnswer(selected) {
+      if(answered)return;
+      answered=true; clearInterval(timerId);
+      const q=questions[index];
+      const buttons=[...document.querySelectorAll(".answer")];
+      buttons.forEach((button,i)=>{
+        button.disabled=true;
+        if(i===q.correct)button.classList.add("correct");
+      });
+      if(selected===q.correct){
+        score++; document.getElementById("feedback").textContent="✓ Correct!";
+        document.getElementById("feedback").style.color="var(--green)";
+      }else{
+        if(selected>=0)buttons[selected].classList.add("wrong");
+        document.getElementById("feedback").textContent=selected===-1?"⌛ Time's up!":"✕ Not quite!";
+        document.getElementById("feedback").style.color="var(--red)";
+      }
+      document.getElementById("navScore").textContent=score;
+      document.getElementById("nextBtn").textContent=index===questions.length-1?"See Results →":"Next Question →";
+      document.getElementById("nextBtn").classList.add("show");
+    }
+    function nextQuestion(){
+      if(!answered)return;
+      index++;
+      if(index<questions.length)showQuestion();
+      else showResults();
+    }
+    function showResults(){
+      clearInterval(timerId);
+      document.getElementById("quizCard").style.display="none";
+      document.getElementById("resultCard").classList.add("show");
+      if(score>best){best=score;localStorage.setItem("quizzyBest",best);document.getElementById("bestScore").textContent=best;}
+      document.getElementById("resultTitle").textContent=score>=8?"Quiz Champion!":score>=5?"Great effort!":"Keep learning!";
+      document.getElementById("resultText").textContent=`You scored ${score} out of ${questions.length}.`;
+    }
+    document.querySelectorAll(".category").forEach(button=>{
+      button.addEventListener("click",()=>{
+        document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
+        button.classList.add("active");
+        startQuiz(button.dataset.category);
+      });
+    });
+    document.getElementById("nextBtn").addEventListener("click",nextQuestion);
+    document.getElementById("restartBtn").addEventListener("click",()=>startQuiz(category));
+    startQuiz("mixed");
+  </script>
+</body>
+</html>
